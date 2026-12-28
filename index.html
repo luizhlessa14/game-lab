@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Game Lab 3D</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-hover: #182033;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-ready: rgba(34, 197, 94, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ready-bg: rgba(34, 197, 94, 0.14);
+      --ready-fg: #4ade80;
+      --soon-bg: rgba(148, 163, 184, 0.12);
+      --soon-fg: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(34, 197, 94, 0.09), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(28px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 7vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f8fafc 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    .card.ready {
+      border-color: var(--border-ready);
+      box-shadow: 0 10px 30px -15px rgba(34, 197, 94, 0.35);
+    }
+
+    .card.ready:hover {
+      background: var(--surface-hover);
+      border-color: rgba(74, 222, 128, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .card.soon {
+      opacity: 0.82;
+    }
+
+    .card.soon:hover {
+      background: var(--surface-hover);
+      opacity: 0.95;
+    }
+
+    .icon {
+      flex-shrink: 0;
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card.ready .icon {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.ready {
+      background: var(--ready-bg);
+      color: var(--ready-fg);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .badge.soon {
+      background: var(--soon-bg);
+      color: var(--soon-fg);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .arrow {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 1.15rem;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .card.ready:hover .arrow {
+      transform: translateX(3px);
+      color: var(--ready-fg);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 40px 24px;
+      }
+      .card {
+        padding: 24px;
+      }
+      .icon {
+        width: 64px;
+        height: 64px;
+        font-size: 1.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">Protótipos WebGL &bull; Three.js</div>
+      <h1>Game Lab 3D</h1>
+      <p class="subtitle">Experimentos jogáveis direto no navegador e no celular.</p>
+    </header>
+
+    <section class="grid" aria-label="Lista de jogos">
+      <a class="card ready" href="./tibia-3d/">
+        <div class="icon" aria-hidden="true">&#9876;&#65039;</div>
+        <div class="content">
+          <div class="top-row">
+            <h2 class="card-title">Tibia 3D</h2>
+            <span class="badge ready">PRONTO</span>
+          </div>
+          <p class="card-desc">RPG Top-Down em Grid</p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+
+      <a class="card soon" href="./clash-3d/" data-soon="Clash Arena 3D">
+        <div class="icon" aria-hidden="true">&#127984;</div>
+        <div class="content">
+          <div class="top-row">
+            <h2 class="card-title">Clash Arena 3D</h2>
+            <span class="badge soon">EM BREVE</span>
+          </div>
+          <p class="card-desc">Estratégia Vertical 1 Mão</p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+
+      <a class="card soon" href="./action-3d/" data-soon="Dragon Slayer 3D">
+        <div class="icon" aria-hidden="true">&#128009;</div>
+        <div class="content">
+          <div class="top-row">
+            <h2 class="card-title">Dragon Slayer 3D</h2>
+            <span class="badge soon">EM BREVE</span>
+          </div>
+          <p class="card-desc">Boss Action 1ª/3ª Pessoa</p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+    </section>
+
+    <footer>
+      Feito para rodar leve em smartphones &bull; Sem instalação
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    document.querySelectorAll('[data-soon]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        const name = card.getAttribute('data-soon');
+        toast.textContent = `${name} está em desenvolvimento!`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      });
+    });
+  </script>
+</body>
+</html>
